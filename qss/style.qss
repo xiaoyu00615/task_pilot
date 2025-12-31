@@ -1,0 +1,67 @@
+QLabel:focus{
+    outline:none;
+    border:none;
+}
+
+/* 其它 */
+QLineEdit {
+    font-size: 12px;
+    font-family: 微软雅黑;
+    color: #333333;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    padding: 5px 0 5px 10px;
+}
+
+/* 输入框占位符 */
+QLineEdit::placeholder {
+    color: #999999;
+}
+
+
+/* 下拉框 */
+QComboBox {
+    font-size: 12px;
+    font-family: 微软雅黑;
+    color: #333333;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    padding:5px 0 5px 10px;
+}
+
+
+/* 按钮 */
+QPushButton {
+    font-size: 14px;
+    font-family: 微软雅黑;
+    color: #ffffff;
+    background-color: #0078D7;
+    border: none;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+QPushButton:focus{
+    outline:none;
+    border:none;
+}
+
+/* 经过 */
+QPushButton:hover {
+    background-color: #005A9E;
+}
+
+/* 按压 */
+QPushButton:pressed {
+    background-color: #004785;
+}
+
+/* 时间 */
+QDateTimeEdit{
+    font-size: 12px;
+    font-family: 微软雅黑;
+    color: #333333;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+    padding:5px 0 5px 10px;
+}

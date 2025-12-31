@@ -1,0 +1,6 @@
+
+class PcConfig:
+    MAIN_WINDOW_WIDTH = 1200
+    MAIN_WINDOW_HEIGHT = 600
+
+    TASK_ITEM_HEIGHT = 230
