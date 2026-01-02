@@ -13,3 +13,27 @@
 
 
 
+
+#complete_btn_style{
+    font-family: 微软雅黑;
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size:12px;
+}
+#complete_btn_style:hover{
+    background-color:#2e7032;
+}
+
+#delete_btn_style{
+    font-family: 微软雅黑;
+    background-color: #e53935;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size:12px;
+}
+#delete_btn_style:hover{
+    background-color:#c62828;
+}

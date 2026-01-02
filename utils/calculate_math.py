@@ -110,3 +110,7 @@ class CalculatorMath:
 
 
 
+    @staticmethod
+    def tr_time_date(str):
+        time_format = "%Y-%m-%d %H:%M:%S"
+        return datetime.strptime(str,time_format)

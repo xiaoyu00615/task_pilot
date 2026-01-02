@@ -1,5 +1,5 @@
 import sys
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication,QMainWindow
 from core.base_service import BaseService
 from ui_pyqt.logic.task_form_logic import TaskFormLogic
 from utils.logger import AppLogger
@@ -10,6 +10,29 @@ from config.app_config import AppConfig
 from map.data_map import DataMap
 from config.pc_config import PcConfig
 from ui_pyqt.widgets.task_list import CreateTaskList
+
+class MainWindow(QMainWindow):
+    def __init__(self,logic,parent=None):
+        super().__init__(parent)
+
+        self.logic = logic
+
+        # 1.设置窗口的标题和大小
+        self.setWindowTitle(f"{AppConfig.get_config('APP_NAME')} - MainWindow")
+        self.resize(PcConfig.MAIN_WINDOW_WIDTH, PcConfig.MAIN_WINDOW_HEIGHT)
+
+        # 2.创建现有的UI 内容
+        self.task_form_ui = TaskFormUI()
+
+        # 3.将UI设置为QMainWindow的中心控件
+        self.setCentralWidget(self.task_form_ui)
+
+        # 4.添加菜单栏、工具等
+
+
+    def closeEvent(self,event):
+        self.logic.stop_refresh_timer()
+        event.accept()
 
 
 class TaskFormUI(QWidget):
@@ -26,10 +49,7 @@ class TaskFormUI(QWidget):
 
 
     def _init_ui(self):
-        self.setWindowTitle(f"{AppConfig.get_config('APP_NAME')} - MainWindow")
-        self.resize(PcConfig.MAIN_WINDOW_WIDTH, PcConfig.MAIN_WINDOW_HEIGHT)
         # 可添加业务组件（如按钮、列表等），仅框架无需实现
-
         # 水平布局
         self.main_layout = QHBoxLayout(self)
 
@@ -49,8 +69,9 @@ class TaskFormUI(QWidget):
         self.main_layout.addWidget(self.form_container, stretch=1)
 
         # === 右侧表单 ===
-        self.list_container = QListWidget()
+        self.list_container = QWidget()
         self.list_layout = QHBoxLayout(self.list_container)
+        self.list_layout.setContentsMargins(0,0,0,0)
 
         self.unfinished_list = CreateTaskList("未完成任务")
         self.overdue_list = CreateTaskList("已超时任务")
@@ -183,14 +204,18 @@ if __name__ == "__main__":
     combined_style = global_style + "\n" + label_style
     app.setStyleSheet(combined_style)
 
-    ui = TaskFormUI()
-
-    # 创建核心服务
+    temp_ui = TaskFormUI()
     service = TaskService()
+    logic = TaskFormLogic(temp_ui,service)
 
-    logic = TaskFormLogic(ui,service)
 
-    ui.show()
+    main_window = MainWindow(logic)
+
+    service = TaskService()
+    logic = TaskFormLogic(main_window.task_form_ui,service)
+    main_window.logic = logic
+
+    main_window.show()
 
     # 运行应用
     sys.exit(app.exec_())

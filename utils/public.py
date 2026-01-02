@@ -1,12 +1,17 @@
 import re
 
+from pygments.lexer import default
+
+
 class PublicUtils:
 
     # 提取字符串中的数字
     @staticmethod
     def extract_integers(text):
-        numbers = re.findall(r'\d+',text)
-        if len(numbers) == 1:
-            return numbers[0]
+        if text is None:
+            return 0
 
-        return 999
+        text_str = str(text).strip()
+
+        numbers = re.findall(r'\d+',text_str)
+        return int(numbers[0]) if numbers else 0

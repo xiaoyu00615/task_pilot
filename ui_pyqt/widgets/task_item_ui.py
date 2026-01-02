@@ -1,25 +1,29 @@
-from PyQt5.QtCore import pyqtSignal,QSize
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QSizePolicy, QProgressBar, QHBoxLayout
+from PyQt5.QtCore import pyqtSignal, QSize, Qt
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QSizePolicy, QProgressBar, QHBoxLayout, QPushButton
 from utils.calculate_math import CalculatorMath
 from config.pc_config import PcConfig
 from utils.public import PublicUtils
 from map.data_map import DataMap
 
 class TaskItemUi(QWidget):
+    # 定义信号,传递整数参数-> id
+    task_completed = pyqtSignal(int)
+    task_deleted = pyqtSignal(int)
 
-
-    def __init__(self,task_data:dict,parent=None):
+    def __init__(self,task_data:dict,parent=None,column_index:int=-1):
         super().__init__(parent)
         self.task_data = task_data
         self.task_id = task_data.get("id",0)
+        self.column_index = column_index
         self._init_ui()
 
+        self.update_display(task_data)
 
     def _init_ui(self):
         # 计算紧急度索引
         urgency_level = self.task_data.get("urgency", "未提取数据")
-        urgency_index = PublicUtils.extract_integers(urgency_level)
 
+        urgency_index = f"{PublicUtils.extract_integers(urgency_level)}"
         # 水平布局
         main_container_layout = QHBoxLayout()
         main_container_layout.setContentsMargins(5,15,5,15)
@@ -43,7 +47,7 @@ class TaskItemUi(QWidget):
 
 
         # 任务项
-        self.task_name = QLabel(f'{self.task_id}、{self.task_data.get("task_name", "未命名")}')
+        self.task_name = QLabel(f'{self.column_index}、{self.task_data.get("task_name", "未命名")}')
         # 水平自适应，垂直固定
         # self.task_name.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Fixed)
         # 设置样式
@@ -57,7 +61,7 @@ class TaskItemUi(QWidget):
 
         # 紧急度
 
-        self.task_urgency = QLabel(f'紧急度：{urgency_level}')
+        self.task_urgency = QLabel(f'紧急度：{DataMap.UrgencyLevelObj.get(urgency_level,"未找到")}')
         self.task_urgency.setObjectName("ordinary_item_label")
 
         self.task_urgency.setStyleSheet(f"""
@@ -151,9 +155,89 @@ class TaskItemUi(QWidget):
         # 水平布局添加到垂直布局
         main_layout.addLayout(progress_container_layout)
 
-        # 放入主布局
+        # 所有任务信息之后添加一个伸缩项
+        main_layout.addStretch()
+        # 水平布局
+        button_layout = QHBoxLayout()
+        button_layout.setContentsMargins(5,5,5,5)
+        button_layout.setSpacing(5)
+
+        button_layout.addStretch()
+
+
+        self.complete_btn = QPushButton("已完成")
+        self.delete_btn = QPushButton("删除")
+
+        # 设置按钮固定宽度
+        self.complete_btn.setFixedWidth(60)
+        self.delete_btn.setFixedWidth(60)
+
+        # 给按钮添加样式
+        self.complete_btn.setObjectName("complete_btn_style")
+        self.delete_btn.setObjectName("delete_btn_style")
+
+        self.complete_btn.setCursor(Qt.PointingHandCursor)
+        self.delete_btn.setCursor(Qt.PointingHandCursor)
+
+        # 将按钮的点击事件链接到信号发射函数
+        self.complete_btn.clicked.connect(self._emit_complete_signal)
+        self.delete_btn.clicked.connect(self._emit_delete_signal)
+
+        button_layout.addWidget(self.complete_btn)
+        button_layout.addWidget(self.delete_btn)
+
+
+        main_layout.addLayout(button_layout)
         main_container_layout.addLayout(main_layout)
+        # 放入主布局
         self.setLayout(main_container_layout)
+
+
+    def update_display(self,new_task_data:dict):
+        """
+        根据新的数据更新UI显示，但不重建控件
+        :param new_task_data:
+        :return:
+        """
+        # 更新内部数据副本
+        self.task_data = new_task_data
+
+        # === 只会更新变化的部分 ===
+
+        # 1.更新剩余时间
+        remaining_time = CalculatorMath.tr_timer(CalculatorMath.math_remaining(new_task_data.get('deadline',0)))
+        if remaining_time.get('timer_type',"未找到") == "未超时":
+            self.task_remaining.setText(f'剩余进行中:{remaining_time.get("parts_str","未找到")}')
+        else:
+            self.task_remaining.setText(f"计时已超时:{remaining_time.get("parts_str","未找到")}")
+
+        # 更新进度条
+        create_time = new_task_data.get('create_time',0)
+        deadline_time = new_task_data.get('deadline',0)
+        percentage_time = CalculatorMath.calculate_time_percentage(create_time,deadline_time)
+        self.progress_bar.setValue(round(percentage_time))
+
+
+
+
+
+
+
 
     def sizeHint(self):
         return QSize(0,PcConfig.TASK_ITEM_HEIGHT)
+
+
+    def _emit_complete_signal(self):
+        # 附带任务id
+        self.task_completed.emit(self.task_id)
+
+    def _emit_delete_signal(self):
+        # 删除按钮
+        self.task_deleted.emit(self.task_id)
+
+
+    def update_column_index(self,new_index:int):
+        """同步列内显示序号"""
+        self.column_index = new_index
+        self.task_name.setText(f"{self.column_index}、{self.task_data.get("task_name","未命名")}")
